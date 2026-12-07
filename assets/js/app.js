@@ -501,6 +501,7 @@
     $("[data-cart-form]").hidden = !has;
     $("[data-cart-foot]").hidden = !has;
     $("[data-wa-note]").hidden = !!waNumber;
+    document.dispatchEvent(new Event("vf:cart"));
   }
 
   function openCart() {
@@ -578,14 +579,28 @@
       if (e.target.closest("[data-close-cart]")) { closeCart(); return; }
     });
 
-    $("[data-clear-cart]").addEventListener("click", () => {
-      if (window.confirm("Remover todos os itens do pedido?")) Cart.clear();
+    // limpar: pede um segundo toque para confirmar (sem diálogos nativos)
+    const clearBtn = $("[data-clear-cart]");
+    const clearLabel = clearBtn.innerHTML;
+    let clearTimer;
+    clearBtn.addEventListener("click", () => {
+      if (clearBtn.dataset.armed) {
+        clearTimeout(clearTimer); delete clearBtn.dataset.armed; clearBtn.innerHTML = clearLabel;
+        Cart.clear(); return;
+      }
+      clearBtn.dataset.armed = "1";
+      clearBtn.innerHTML = `${icon("i-trash")}Toque novamente para limpar`;
+      clearTimer = setTimeout(() => { delete clearBtn.dataset.armed; clearBtn.innerHTML = clearLabel; }, 3000);
     });
 
-    $("[data-checkout]").addEventListener("click", () => {
-      if (!Cart.lines.length) return;
-      window.open(waUrl(buildMessage()), "_blank", "noopener");
-    });
+    // finalizar: link real (funciona mesmo onde window.open é bloqueado)
+    const checkout = $("[data-checkout]");
+    const syncCheckout = () => { checkout.href = waUrl(buildMessage()); };
+    checkout.addEventListener("pointerdown", syncCheckout);
+    checkout.addEventListener("focus", syncCheckout);
+    checkout.addEventListener("click", (e) => { if (!Cart.lines.length) { e.preventDefault(); return; } syncCheckout(); });
+    form.addEventListener("input", syncCheckout);
+    document.addEventListener("vf:cart", syncCheckout);
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
