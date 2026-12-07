@@ -35,8 +35,8 @@ window.VF_CONFIG = {
    GRUPOS (abas do cardápio)
    ------------------------------------------------------------------------- */
 window.VF_GRUPOS = [
-  { id: "restaurante", nome: "Restaurante", frase: "Da cozinha para a sua mesa", imagem: "assets/img/prato-frigideira-sm.webp" },
-  { id: "pizzaria",    nome: "Pizzas",      frase: "Salgadas, doces, bordas e acréscimos", imagem: "assets/img/pizza-forno-sm.webp" },
+  { id: "restaurante", nome: "Restaurante", frase: "Da cozinha para a sua mesa", imagem: "assets/img/prato-frigideira.webp" },
+  { id: "pizzaria",    nome: "Pizzas",      frase: "Salgadas, doces, bordas e acréscimos", imagem: "assets/img/pizza-forno.webp" },
   { id: "sobremesas",  nome: "Sobremesas",  frase: "O final doce", imagem: "" },
   { id: "bebidas",     nome: "Bebidas",     frase: "Para acompanhar", imagem: "" },
 ];

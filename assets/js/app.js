@@ -56,6 +56,10 @@
       if (CFG.instagram) { a.href = CFG.instagram; a.target = "_blank"; a.rel = "noopener"; }
       else a.hidden = true;
     });
+    $$("[data-maps-link]").forEach((a) => {
+      if (CFG.mapsUrl) { a.href = CFG.mapsUrl; a.target = "_blank"; a.rel = "noopener"; }
+      else a.hidden = true;
+    });
     $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
     const hours = (CFG.horarios || []).map((h) => `${h.dias}, ${h.horas}`).join(" · ");
@@ -191,12 +195,12 @@
   }
 
   function initGallery() {
-    const track = $(".gallery__track");
-    if (!track) return;
-    const step = () => { const item = $(".gallery__item", track); return item ? item.getBoundingClientRect().width + 20 : 300; };
-    $$("[data-gallery]").forEach((b) => b.addEventListener("click", () => track.scrollBy({ left: step() * Number(b.dataset.gallery), behavior: "smooth" })));
-    track.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: step() * (e.key === "ArrowRight" ? 1 : -1), behavior: "smooth" }); }
+    $$("[data-track]").forEach((track) => {
+      const step = () => { const item = track.firstElementChild; return item ? item.getBoundingClientRect().width + 20 : 300; };
+      $$(`[data-scroll-track="${track.dataset.track}"]`).forEach((b) => b.addEventListener("click", () => track.scrollBy({ left: step() * Number(b.dataset.dir), behavior: "smooth" })));
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: step() * (e.key === "ArrowRight" ? 1 : -1), behavior: "smooth" }); }
+      });
     });
   }
 
@@ -244,6 +248,19 @@
       </li>`;
   }
 
+  const ICONS = {
+    petiscos: "c-board", pasteizinhos: "c-pastel", saladas: "c-leaf", files: "c-steak", aves: "c-chicken",
+    panelinhas: "c-pot", risotos: "c-bowl", "frutos-do-mar": "c-shrimp", peixes: "c-fish", "carnes-chapa": "c-grill",
+    espetinhos: "c-skewer", lasanha: "c-pasta", espaguete: "c-pasta", caldos: "c-soup", infantil: "c-kid",
+    guarnicoes: "c-bowl", hamburguer: "c-burger", "pizzas-salgadas": "c-pizza", "pizzas-doces": "c-pizza",
+    bordas: "c-cheese", acrescimos: "c-cheese", sobremesas: "c-icecream", "soft-drinks": "c-bottle",
+    sucos: "c-juice", "sucos-mix": "c-juice", "coqueteis-sem-alcool": "c-cocktail", cervejas: "c-beer",
+    destilados: "c-shot", digestivos: "c-wine", whisky: "c-whisky", caipifrutas: "c-lime",
+    "caipis-gourmet": "c-lime", coqueteis: "c-cocktail",
+  };
+  const GROUP_ICONS = { restaurante: "c-pot", pizzaria: "c-pizza", sobremesas: "c-icecream", bebidas: "c-cocktail" };
+  const catIcon = (id) => ICONS[id] || "c-bowl";
+
   let activeGroup = GROUPS[0] ? GROUPS[0].id : "";
 
   function renderMenu() {
@@ -263,9 +280,10 @@
       const cats = CATS.filter((c) => c.grupo === g.id);
       return `
         <div class="menu-group" data-group="${esc(g.id)}" role="tabpanel">
-          <header class="group-head">
-            <div class="group-head__img">${g.imagem ? `<img src="${esc(g.imagem)}" alt="" loading="lazy">` : icon("emblem")}</div>
-            <div>
+          <header class="group-head${g.imagem ? " group-head--photo" : " group-head--pattern"}">
+            ${g.imagem ? `<img class="group-head__bg" src="${esc(g.imagem)}" alt="" loading="lazy">` : `<svg class="group-head__deco" aria-hidden="true"><use href="#${g.id === "bebidas" ? "deco-basil" : "deco-wheat"}"/></svg>`}
+            <span class="group-head__icon">${icon(GROUP_ICONS[g.id] || "c-bowl")}</span>
+            <div class="group-head__copy">
               <span class="group-head__n">${String(gi + 1).padStart(2, "0")} · ${cats.length} ${cats.length === 1 ? "categoria" : "categorias"}</span>
               <h3 class="group-head__title">${esc(g.nome)}</h3>
               ${g.frase ? `<p class="group-head__frase">${esc(g.frase)}</p>` : ""}
@@ -276,7 +294,7 @@
             return `
               <section class="menu-cat" id="cat-${esc(c.id)}" data-cat="${esc(c.id)}" aria-labelledby="ct-${esc(c.id)}">
                 <header class="cat-head">
-                  ${c.imagem ? `<span class="cat-head__img"><img src="${esc(c.imagem)}" alt="" loading="lazy"></span>` : `<svg class="cat-head__orn"><use href="#ornament"/></svg>`}
+                  ${c.imagem ? `<span class="cat-head__img"><img src="${esc(c.imagem)}" alt="" loading="lazy"><i>${icon(catIcon(c.id))}</i></span>` : `<span class="cat-head__icon">${icon(catIcon(c.id))}</span>`}
                   <div>
                     <h4 class="cat-head__title" id="ct-${esc(c.id)}">${esc(c.nome)}</h4>
                     ${c.nota ? `<p class="cat-head__nota">${esc(c.nota)}</p>` : ""}
@@ -296,6 +314,9 @@
       ul.innerHTML = items.map((p) => lineItemHTML(p, { thumbs: false })).join("");
     });
 
+    renderFeatured();
+    $$("[data-count-restaurante]").forEach((el) => (el.textContent = PRODUCTS.filter((p) => p.grupo === "restaurante" && isOrderable(p)).length));
+
     const stats = $("[data-pizza-stats]");
     if (stats) {
       const n = (id) => PRODUCTS.filter((p) => p.categoria === id).length;
@@ -306,6 +327,49 @@
 
     initMenuNav();
     initSearch();
+  }
+
+  function renderFeatured() {
+    const track = $("[data-featured]");
+    if (!track) return;
+    const cards = PRODUCTS.filter((p) => p.imagem && isOrderable(p)).map((p) => {
+      const price = sizesOf(p).length > 1 ? `<small>a partir de</small>${money(basePrice(p))}` : money(basePrice(p));
+      return `
+        <article class="fcard" data-product="${esc(p.id)}">
+          <figure class="fcard__img"><img src="${esc(small(p.imagem))}" alt="${esc(p.nome)}" loading="lazy"></figure>
+          <div class="fcard__body">
+            <span class="fcard__cat">${icon(catIcon(p.categoria))}${esc(catName(p.categoria))}</span>
+            <h3 class="fcard__name">${esc(p.nome)}</h3>
+            ${p.desc ? `<p class="fcard__desc">${esc(p.desc)}</p>` : ""}
+            <div class="fcard__foot">
+              <span class="fcard__price">${price}</span>
+              <button type="button" class="add-btn add-btn--lg" data-add="${esc(p.id)}" aria-label="Adicionar ${esc(p.nome)} ao pedido">${icon("i-plus")}</button>
+            </div>
+          </div>
+        </article>`;
+    });
+    // cartões de categoria (foto ilustra a categoria, não um item específico)
+    const catCard = (id, img, label) => {
+      const c = catById.get(id);
+      const items = PRODUCTS.filter((p) => p.categoria === id && isOrderable(p));
+      if (!c || !items.length) return "";
+      return `
+        <a class="fcard fcard--cat" href="#cardapio" data-goto-cat="${esc(id)}">
+          <figure class="fcard__img"><img src="${esc(img)}" alt="${esc(c.nome)}" loading="lazy"></figure>
+          <div class="fcard__body">
+            <span class="fcard__cat">${icon(catIcon(id))}${esc(label)}</span>
+            <h3 class="fcard__name">${esc(c.nome)}</h3>
+            <p class="fcard__desc">${items.length} opções${c.nota ? ` · ${esc(c.nota)}` : ""}</p>
+            <div class="fcard__foot">
+              <span class="fcard__price"><small>a partir de</small>${money(Math.min(...items.map(basePrice)))}</span>
+              <span class="fcard__go">Ver opções ${icon("i-arrow")}</span>
+            </div>
+          </div>
+        </a>`;
+    };
+    cards.splice(1, 0, catCard("panelinhas", "assets/img/prato-panela-sm.webp", "Restaurante"));
+    cards.splice(4, 0, catCard("pizzas-salgadas", "assets/img/pizza-banana-sm.webp", "Pizzaria"));
+    track.innerHTML = cards.filter(Boolean).join("");
   }
 
   function setGroup(id, { scroll = false } = {}) {

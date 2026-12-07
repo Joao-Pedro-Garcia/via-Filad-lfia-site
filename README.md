@@ -7,7 +7,7 @@ HTML, CSS e JavaScript puros: sem build e sem dependências. Basta publicar a pa
 ## Estrutura
 
 ```
-index.html              página única: início, restaurante, pizzaria, cardápio, contato
+index.html              página única: início, restaurante, destaques, pizzaria, cardápio, nosso espaço, contato
 assets/css/style.css    identidade visual, animações e responsividade
 assets/js/menu-data.js  ★ CONFIGURAÇÃO E CARDÁPIO — o único arquivo a editar
 assets/js/app.js        cardápio, busca, carrinho, WhatsApp, animações
@@ -55,10 +55,13 @@ Para uma pizza nova, use o atalho `pizza("Nome", P, M, G)`.
 - Pedido com tamanho, adicionais, observação e quantidade. Total automático, salvo no navegador.
 - Mensagem do pedido formatada e enviada pelo WhatsApp.
 - Animações de entrada, parallax leve e microinterações. Tudo respeita `prefers-reduced-motion`.
+- Visual escuro (bordô, madeira e dourado), com molduras, ícones de traço por categoria, banners fotográficos por seção e destaques com foto (gerados dos itens que têm `imagem`).
 - Mobile first: menu em tela cheia, janela de produto deslizando de baixo, barra fixa do pedido.
 
 ## Regras de conteúdo
 
-Nenhum produto, preço, ingrediente ou dado comercial foi inventado. Os únicos preços
-cadastrados são os petiscos confirmados. As fotos dos pratos são reais. O site
-trabalhou apenas recorte, enquadramento e um leve ajuste de contraste.
+Nenhum produto, preço, ingrediente ou dado comercial foi inventado: tudo vem do cardápio
+e dos perfis (Instagram e WhatsApp Business) enviados pelo restaurante. As fotos são reais
+(pratos, forno, letreiro, fachada e o logotipo). Foram feitos apenas recorte, enquadramento,
+leve ajuste de contraste e a remoção de elementos de interface das capturas de tela.
+Ícones e ornamentos são ilustrações em traço, sem se passar por fotografia.
