@@ -20,39 +20,38 @@ assets/img/             fotografias reais (recortadas e otimizadas em WebP)
 python3 -m http.server 8000   # abra http://localhost:8000
 ```
 
-## Pendências para preencher (em `assets/js/menu-data.js`)
+## Dados do cardápio
 
-| Item | Onde |
-|---|---|
-| Número do WhatsApp que recebe os pedidos | `VF_CONFIG.whatsapp` (ex.: `"5511999998888"`) |
-| Instagram | `VF_CONFIG.instagram` / `instagramUsuario` |
-| Endereço e link do Maps | `VF_CONFIG.endereco` / `mapsUrl` |
-| Horários de funcionamento | `VF_CONFIG.horarios` |
-| Sabores, tamanhos e preços das pizzas | `VF_PRODUTOS` (categoria `pizzas`) |
-| Pratos executivos, sobremesas e bebidas | `VF_PRODUTOS` |
-| Nome e preço dos pratos fotografados | itens com `pendente: true` |
+Fonte: cardápio digital atual (livemenu), perfil do Instagram e WhatsApp Business.
+São 33 categorias e 255 itens, organizados em 4 abas: Restaurante, Pizzas, Sobremesas e Bebidas.
 
-Enquanto `VF_CONFIG.mostrarPendencias` for `true`, os campos vazios aparecem como
-"[a preencher]". Mude para `false` antes de divulgar o site.
+### Pontos a conferir (marcados com `CONFERIR` em `menu-data.js`)
 
-Sem número configurado, o botão "Finalizar pelo WhatsApp" abre o WhatsApp para o
-cliente escolher o contato, e o carrinho mostra um aviso.
+- Horário: o Instagram diz "a partir das 18h"; o WhatsApp Business mostra 17:00–23:59.
+- Pizza de Camarão: médio e grande com o mesmo preço (R$ 89,90).
+- Schweppes Citrus: R$ 1,35.
+- Tequila Prata aparece duas vezes (R$ 16,90 e R$ 19,90).
+- Coquetéis sem álcool: o cardápio de origem estava cortado. Só há um item, e sem preço.
+- Fotos associadas a produtos: Tábua Filadélfia, Risoto de filé com funghi, Pizza Burrata com parma,
+  Marguerita e Nutella com morango. Confirme se as fotos são desses pratos.
 
 ## Como cadastrar um produto
 
 ```js
-{ id: "pizza-x", categoria: "pizzas", nome: "Nome", descricao: "Ingredientes…",
+// dentro de "itens" de uma categoria em VF_CARDAPIO
+{ nome: "Nome", desc: "Ingredientes…",
   imagem: "assets/img/pizza-tomate.webp",          // opcional (gere também o -sm.webp)
   tamanhos: [{ nome: "Média", preco: 49.9 }, { nome: "Grande", preco: 59.9 }],
-  adicionais: [{ nome: "Borda recheada", preco: 8 }] }
+  opcoes: [BORDAS, ACRESCIMOS] }   // grupos de opções; bordas têm preço por tamanho
 ```
 
-Produtos sem tamanhos usam `preco`. Itens com mais de um tamanho ou com adicionais
-abrem uma janela de opções. Os itens simples entram direto no pedido.
+Produtos sem tamanhos usam `preco`. Itens com mais de um tamanho ou com opções
+abrem uma janela de escolha. Os itens simples entram direto no pedido.
+Para uma pizza nova, use o atalho `pizza("Nome", P, M, G)`.
 
 ## Funcionalidades
 
-- Cardápio por categorias, com chips fixos e rolagem automática, busca sem acento e link direto (`#cardapio/pizzas`).
+- Cardápio por categorias, com chips fixos e rolagem automática, busca sem acento e link direto (`#cardapio-pizzas-salgadas`, `#cardapio-bebidas`).
 - Pedido com tamanho, adicionais, observação e quantidade. Total automático, salvo no navegador.
 - Mensagem do pedido formatada e enviada pelo WhatsApp.
 - Animações de entrada, parallax leve e microinterações. Tudo respeita `prefers-reduced-motion`.
