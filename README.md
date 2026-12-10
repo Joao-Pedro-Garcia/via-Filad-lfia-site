@@ -65,3 +65,12 @@ e dos perfis (Instagram e WhatsApp Business) enviados pelo restaurante. As fotos
 (pratos, forno, letreiro, fachada e o logotipo). Foram feitos apenas recorte, enquadramento,
 leve ajuste de contraste e a remoção de elementos de interface das capturas de tela.
 Ícones e ornamentos são ilustrações em traço, sem se passar por fotografia.
+
+## Versão de demonstração (para apresentar antes da venda)
+
+```
+python3 demo/build.py          # gera dist-demo/
+```
+
+Gera uma cópia do site com faixa "Demonstração", marca-d'água e sem envio ao WhatsApp:
+o botão de finalizar mostra uma prévia da mensagem do pedido. O site oficial não muda.
