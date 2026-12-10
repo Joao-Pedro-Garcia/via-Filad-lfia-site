@@ -66,11 +66,17 @@ e dos perfis (Instagram e WhatsApp Business) enviados pelo restaurante. As fotos
 leve ajuste de contraste e a remoção de elementos de interface das capturas de tela.
 Ícones e ornamentos são ilustrações em traço, sem se passar por fotografia.
 
-## Versão de demonstração (para apresentar antes da venda)
+## Versão de demonstração protegida (para apresentar antes da venda)
 
 ```
-python3 demo/build.py          # gera dist-demo/
+cd demo
+npm install                 # só na primeira vez
+node build.mjs              # gera ../dist-demo, expira em 30 dias
+node build.mjs saida 15     # pasta e prazo (dias) personalizados
 ```
 
-Gera uma cópia do site com faixa "Demonstração", marca-d'água e sem envio ao WhatsApp:
-o botão de finalizar mostra uma prévia da mensagem do pedido. O site oficial não muda.
+O pacote gerado tem faixa "Demonstração", marca-d'água e prévia do pedido sem envio ao
+WhatsApp. Todo o JavaScript (cardápio incluído) vai num único arquivo ofuscado, CSS e HTML
+compactados, expira na data calculada, não funciona salvo no computador e bloqueia clique
+direito, seleção, cópia, salvar, imprimir e atalhos de inspeção. Nenhum site impede 100% a
+cópia, mas a cópia fica ilegível e para de funcionar. O site oficial não muda.
